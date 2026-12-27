@@ -1,0 +1,44 @@
+# What a tape measures
+
+A step is one successful model POST and its full response. A tape is an ordered trace of those exchanges. The model can request several tools in one response. A client can execute them concurrently, then include all of their results in its next request. The proxy serves one model request at a time per command. The same trace can be used across languages.
+
+## Record, replay and fork
+
+Use the local CLI with a trusted command after `--`. It gets `OPENAI_BASE_URL` with a `/v1` suffix, `ANTHROPIC_BASE_URL` without it and placeholder keys. No library patches are needed. Check that your SDK actually reads those variables and that no other configuration overrides them.
+
+- **Record** requires an explicit origin. Use HTTPS for remote origins. HTTP is limited to loopback without a key. For an authenticated HTTPS upstream supply `--auth-env NAME`, where NAME is an environment variable in the parent containing the intended credential. Only use an origin authorized to receive that credential and transcript. The proxy constructs the relevant Bearer or x-api-key header itself. It discards incoming authentication and cookies. No redirects or arbitrary target URLs are followed. Only JSON requests with no query string are accepted.
+- **Replay** has no upstream. It checks endpoint, request semantics, stream mode and sequence. There is no request on a miss. It returns recorded UTF-8 response bodies immediately, without simulating the original pacing. Status, arbitrary response headers, TCP boundaries and delays are not recorded. Tool calls, file reads and all other client code still run. No filesystem, subprocess or network isolation is provided.
+- **Fork** uses a one-based step within the original trace. Before N the client must reproduce the existing requests. From N it can change the model, prompt, parameters, tools and even the length of the run. The output includes the shared prefix and can be replayed independently. Earlier inputs repeated in live requests are still sent to the server and may incur charges. A change to the very first system message requires starting at step 1.
+- **Diff** compares corresponding steps by index. It reports the first changed request field, first changed argument path per call, changed text or finish reason, and tool names. It does not align inserted steps, compare hidden reasoning, evaluate answer quality or claim identical provider state. The recorded fork point may differ from the first semantic change. Identical independent recordings receive no prefix credit.
+
+Successful tapes require a zero exit from the agent and at least one successful request. Failed upstream requests, truncated streams, invalid references and failed commands do not produce partial tapes. CLI keys, request values and model output are suppressed in diagnostic messages. `--show-child` gives the child terminal I/O and can expose its own output. The default command deadline is 600 seconds. Each upstream request has a 120-second limit. Set `--deadline-ms` and `--timeout-ms` as needed. The CLI uses exit 2 for errors and exit 3 for replay drift, missing or extra steps, or a changed `diff --check`. An invalid graph can fail validation with 2 before matching.
+
+## HTTP compatibility
+
+| Interface | Covered tool loop | Streaming completion |
+|---|---|---|
+| [Chat Completions](https://developers.openai.com/api/docs/guides/function-calling?api-mode=chat) | Single choice, assistant function calls, tool results linked by tool_call_id | Deltas by tool index, finish reason, optional usage and [DONE] |
+| [Responses](https://developers.openai.com/api/docs/guides/streaming-responses/) | Explicit input history, function_call and function_call_output, call_id distinct from item ID | Output items, text and argument deltas, final items and response.completed |
+| [Anthropic Messages](https://platform.claude.com/docs/en/build-with-claude/streaming) | Client tool_use blocks and user tool_result blocks | Indexed blocks, partial_json, cumulative usage, message_delta and message_stop |
+
+Use explicit client-side history. `previous_response_id`, conversation handles, item references and background jobs depend on server state and are rejected. Avoid provider-side tools, WebSockets, multipart files, beta headers and multimodal traffic. They are outside the tested contract. Agent calls using other endpoints or hard-coded API hosts can bypass the proxy. Queries and origins with API path prefixes are unsupported.
+
+Matching ignores JSON object order, scalar `metadata.request_id`, `metadata.timestamp` and `metadata.trace_id`. Array order, result content and prompt text remain significant. Function argument JSON is compared structurally. The client can rename tool IDs consistently. Every result must reference a unique declaration in its input history. A replay-wide bidirectional map catches conflicting renames. A tool message containing serialized JSON as plain text is still compared as text. No assertions are made about effects outside the captured HTTP trace.
+
+Usage comes from provider fields. Anthropic totals include cache writes and reads when present. Missing usage is shown as unknown. Reused tokens are historical usage of replayed calls whose request and recorded body match the base. Live tokens sum only fresh calls. A 902-token trace can therefore contain 313 replayed and 589 new tokens. These counts do not establish actual charges or guarantee savings. Step times include the model response and proxy backpressure. A replay step measures matching and response write time. The command time also includes process startup and tools.
+
+## Evidence and reproducibility
+
+The public example used [Qwen3-4B Q4_K_M](https://huggingface.co/Qwen/Qwen3-4B-GGUF) on a local CPU with llama.cpp 13636, six inference threads, one slot and a 4096-token context. The official OpenAI Node SDK recorded Chat Completions JSON. The agent read npm package versions and licenses from its installed SDKs. The first model launch timed out. Disabling Vulkan probing and GPU offload allowed a three-step run in 75,346 ms. After shutdown the native Node agent replayed it in 326 ms and the official SDK in 463 ms. Restarting for a step-2 fork took 55,964 ms of command time. After shutdown the fork replayed in 357 ms. Each time excludes model startup. These are single observations. Access-log POST lines were unavailable. We checked proxy steps and model task starts. No hosted model or paid API was used.
+
+Public examples use aliases for opaque IDs and remove provider timestamps, fingerprints and internal timing diagnostics. The native demo uses the checked-in manifest projections. The SDK version reads the installed packages and needs development dependencies. In the source tree, `scripts/verify-model.py` accepts `--server`, `--model` and a new `--out-dir`. Use an isolated location outside the tree. The server task-log assertion depends on the llama.cpp build. Protocol tests use controlled HTTP fixtures with actual SDKs, plus an independent Python agent for all six JSON/SSE combinations.
+
+## Privacy and operational limits
+
+The proxy binds only to 127.0.0.1 on an ephemeral port under a random route prefix. It checks Host and rejects Origin. Tapes and reports are created with exclusive, mode-0600 files on the tested POSIX filesystem. Existing outputs are never replaced. The filesystem must support hard links. Do not use an untrusted directory. The signal and process-group checks were run on Linux. A child can intentionally detach or use a different endpoint.
+
+Tapes contain prompts, code, tool inputs and results. Common credential patterns, selected private home paths, explicit secrets and upstream origins are rejected before saving. Detection is heuristic, especially for encoded data. Live traffic can already have reached the selected upstream and client before a save is rejected. Only record material you are authorized to store. Treat a tape like executable input to your agent. Review the source before replay, isolate tools and keep private tapes out of source control.
+
+Default HTML and console output can include tool names and changed field paths. Only a comparison matching the two bundled public tapes exposes the known package arguments in the studio. `--redact` aliases tools and generalizes paths in terminal and JSON output. Redacted HTML and the downloadable share card contain aggregated measurements only. The diagram caps each segment at eight nodes. It is schematic. The main UI ships Manrope and IBM Plex Mono with their SIL Open Font Licenses embedded.
+
+Limits include 8 MiB per request, 16 MiB per response, 64 MiB per tape, 1,000 exchanges, 100,000 events per response, JSON depth 96 and 500,000 nodes per validated tree. Data is held in memory. Memory use can exceed the file size. The loopback server is temporary. It stops when the wrapped command finishes. No daemon is installed.

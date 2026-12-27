@@ -1,0 +1,294 @@
+{
+  "version": "tapefork/v1",
+  "forkFrom": null,
+  "steps": [
+    {
+      "api": "chat",
+      "request": {
+        "model": "Qwen3-4B-Q4_K_M",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are checking installed npm packages. Use exactly one requested tool per lookup. Do not guess. Answer briefly when asked to summarize. /no_think"
+          },
+          {
+            "role": "user",
+            "content": "Look up the installed version of openai. Call the matching tool now."
+          }
+        ],
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 192,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "package_version",
+              "description": "Read the installed npm package version.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "pkg": {
+                    "type": "string",
+                    "enum": [
+                      "openai",
+                      "@anthropic-ai/sdk"
+                    ]
+                  }
+                },
+                "required": [
+                  "pkg"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "package_license",
+              "description": "Read the installed npm package license.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "pkg": {
+                    "type": "string",
+                    "enum": [
+                      "openai",
+                      "@anthropic-ai/sdk"
+                    ]
+                  }
+                },
+                "required": [
+                  "pkg"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        ],
+        "tool_choice": "auto"
+      },
+      "format": "json",
+      "raw": "{\"choices\":[{\"finish_reason\":\"tool_calls\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"type\":\"function\",\"function\":{\"name\":\"package_version\",\"arguments\":\"{\\\"pkg\\\": \\\"openai\\\"}\"},\"id\":\"call_public_1_1\"}]}}],\"model\":\"Qwen3-4B-Q4_K_M\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":21,\"prompt_tokens\":292,\"total_tokens\":313,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-public-1\"}",
+      "timing": {
+        "firstMs": 25939.736,
+        "totalMs": 25942.343
+      },
+      "usage": {
+        "input": 292,
+        "output": 21,
+        "total": 313
+      },
+      "calls": [
+        {
+          "id": "call_public_1_1",
+          "name": "package_version",
+          "args": {
+            "pkg": "openai"
+          }
+        }
+      ],
+      "source": "live"
+    },
+    {
+      "api": "chat",
+      "request": {
+        "model": "Qwen3-4B-Q4_K_M",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are checking installed npm packages. Use exactly one requested tool per lookup. Do not guess. Answer briefly when asked to summarize. /no_think"
+          },
+          {
+            "role": "user",
+            "content": "Look up the installed version of openai. Call the matching tool now."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "type": "function",
+                "function": {
+                  "name": "package_version",
+                  "arguments": "{\"pkg\": \"openai\"}"
+                },
+                "id": "call_public_1_1"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "call_public_1_1",
+            "content": "7.82.1"
+          },
+          {
+            "role": "user",
+            "content": "Next, look up the installed version of @anthropic-ai/sdk. Call the matching tool now."
+          }
+        ],
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 192,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "package_version",
+              "description": "Read the installed npm package version.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "pkg": {
+                    "type": "string",
+                    "enum": [
+                      "openai",
+                      "@anthropic-ai/sdk"
+                    ]
+                  }
+                },
+                "required": [
+                  "pkg"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "package_license",
+              "description": "Read the installed npm package license.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "pkg": {
+                    "type": "string",
+                    "enum": [
+                      "openai",
+                      "@anthropic-ai/sdk"
+                    ]
+                  }
+                },
+                "required": [
+                  "pkg"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        ],
+        "tool_choice": "auto"
+      },
+      "format": "json",
+      "raw": "{\"choices\":[{\"finish_reason\":\"tool_calls\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"type\":\"function\",\"function\":{\"name\":\"package_version\",\"arguments\":\"{\\\"pkg\\\": \\\"@anthropic-ai/sdk\\\"}\"},\"id\":\"call_public_2_1\"}]}}],\"model\":\"Qwen3-4B-Q4_K_M\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":24,\"prompt_tokens\":358,\"total_tokens\":382,\"prompt_tokens_details\":{\"cached_tokens\":288}},\"id\":\"chatcmpl-public-2\"}",
+      "timing": {
+        "firstMs": 20951.773,
+        "totalMs": 20952.531
+      },
+      "usage": {
+        "input": 358,
+        "output": 24,
+        "total": 382
+      },
+      "calls": [
+        {
+          "id": "call_public_2_1",
+          "name": "package_version",
+          "args": {
+            "pkg": "@anthropic-ai/sdk"
+          }
+        }
+      ],
+      "source": "live"
+    },
+    {
+      "api": "chat",
+      "request": {
+        "model": "Qwen3-4B-Q4_K_M",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are checking installed npm packages. Use exactly one requested tool per lookup. Do not guess. Answer briefly when asked to summarize. /no_think"
+          },
+          {
+            "role": "user",
+            "content": "Look up the installed version of openai. Call the matching tool now."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "type": "function",
+                "function": {
+                  "name": "package_version",
+                  "arguments": "{\"pkg\": \"openai\"}"
+                },
+                "id": "call_public_1_1"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "call_public_1_1",
+            "content": "7.82.1"
+          },
+          {
+            "role": "user",
+            "content": "Next, look up the installed version of @anthropic-ai/sdk. Call the matching tool now."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "type": "function",
+                "function": {
+                  "name": "package_version",
+                  "arguments": "{\"pkg\": \"@anthropic-ai/sdk\"}"
+                },
+                "id": "call_public_2_1"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "call_public_2_1",
+            "content": "1.25.0"
+          },
+          {
+            "role": "user",
+            "content": "Summarize both results in one sentence. Include both exact returned strings verbatim, including punctuation."
+          }
+        ],
+        "temperature": 0,
+        "seed": 42,
+        "max_tokens": 192,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "format": "json",
+      "raw": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"The installed versions are openai: 7.82.1 and @anthropic-ai/sdk: 1.25.0.\"}}],\"model\":\"Qwen3-4B-Q4_K_M\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":31,\"prompt_tokens\":196,\"total_tokens\":227,\"prompt_tokens_details\":{\"cached_tokens\":33}},\"id\":\"chatcmpl-public-3\"}",
+      "timing": {
+        "firstMs": 28016.888,
+        "totalMs": 28017.266
+      },
+      "usage": {
+        "input": 196,
+        "output": 31,
+        "total": 227
+      },
+      "calls": [],
+      "source": "live"
+    }
+  ]
+}
